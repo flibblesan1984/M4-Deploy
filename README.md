@@ -2,28 +2,49 @@
 
 Build a cartridge on your PC, send it to an Amstrad Plus over Wi-Fi and launch it through [M4RUN](https://github.com/flibblesan1984/M4RUN). Keep the SD card in the machine between builds.
 
-[Download v1.0.0](https://github.com/flibblesan1984/M4-Deploy/releases/download/v1.0.0/M4-Deploy-v1.0.0.zip) · [Checksums](https://github.com/flibblesan1984/M4-Deploy/releases/download/v1.0.0/SHA256SUMS.txt) · [Protocol and recovery](PROTOCOL.md)
+[Download v1.0.1](https://github.com/flibblesan1984/M4-Deploy/releases/download/v1.0.1/M4-Deploy-v1.0.1.zip) · [Checksums](https://github.com/flibblesan1984/M4-Deploy/releases/download/v1.0.1/SHA256SUMS.txt) · [Protocol and recovery](PROTOCOL.md)
 
-On a real Plus, a 524,556-byte Midnight Run GX update took 26.0 seconds to upload and 49.7 seconds overall through verification and replacement. M4RUN launched the game, the previous high score loaded and no temporary files remained. Timing varies with Wi-Fi and storage. The v1.0.0 package includes the hardware-tested **2.5** receiver, so that is the version shown on the CPC.
+On a real Plus, a 524,556-byte Midnight Run GX update took 26.0 seconds to upload and 49.7 seconds overall through verification and replacement. M4RUN launched the game, the previous high score loaded and no temporary files remained. Timing varies with Wi-Fi and storage. The v1.0.1 package includes the hardware-tested **2.5** receiver, so that is the version shown on the CPC.
 
 ## Set up once
 
 - Use an Amstrad Plus with BASIC 1.1 and an M4 WiFi board on the same trusted private network as the PC. For automatic launch install [M4RUN v1.1.0](https://github.com/flibblesan1984/M4RUN/releases/tag/v1.1.0) in a free ROM slot and confirm its startup banner. Use the 16-slot configuration for full 512 KiB cartridges.
 - Install Python 3.10 or newer on Windows. Check `python --version`. The sender uses only the standard library.
-- Extract the release ZIP. Copy all six files **inside** `sd` to a dedicated development directory on the M4 card. Change to that directory on the Plus. Keep a separate backup of important cartridges and saves.
+- Extract the release ZIP. For normal BASIC startup, copy just `M4TEST.BIN`, `DEPLOY.BAS` and `UPDATE.BAS` from `sd` to a dedicated directory on the M4 card. Change to that directory on the Plus before running a loader. Add `STAGE.BAS` for upload only. `CALLPC.BAS` and `WAITPC.BAS` are optional diagnostics. Keep a separate backup of important cartridges and saves.
 
 **Only arm the receiver on a trusted LAN.** The connection is unauthenticated and unencrypted. Anyone who can reach the listener while it is armed could send executable code or replace a cartridge in UPDATE mode. Never forward these ports to the internet.
 
+## Optional startup on power-up
+
+Skip this section for normal BASIC startup. If you want the Plus to listen automatically, back up any existing `AUTOEXEC.BAS` first. **Choose one** of the [prebuilt BASIC files](Optional-Autostart) and copy it to the root of the M4 card as `AUTOEXEC.BAS`. Copy the matching receiver files from `sd` as shown.
+
+| Startup file inside Optional-Autostart | Receiver files | Copy receiver files to | PC command options |
+| --- | --- | --- | --- |
+| `DEPLOY/AUTOEXEC.BAS` | `M4TEST.BIN`, `DEPLOY.BAS` | Card root | `Deploy IP FILE` |
+| `UPDATE/AUTOEXEC.BAS` | `M4TEST.BIN`, `UPDATE.BAS` | Card root | `Deploy IP FILE -Replace` |
+| `UPDATE-subfolder/AUTOEXEC.BAS` | `M4TEST.BIN`, `UPDATE.BAS` | `/deploy` | `Deploy IP FILE -Replace` |
+
+The first option refuses existing CPRs. The other two allow replacement. All three were tested on a real Plus. For the subfolder option, create `/deploy` first. Only the startup file goes in the root. The Plus changes directory before starting the receiver, so uploads go into `/deploy` and M4RUN can launch them by filename. On hardware the existing save loaded successfully.
+
+The subfolder startup file contains the following program, saved from Locomotive BASIC with its file header. Use the supplied file or enter the lines in BASIC and save with `SAVE"AUTOEXEC.BAS"` from the card root.
+
+~~~basic
+10 |CD,"deploy"
+20 RUN"UPDATE.BAS"
+~~~
+
+Each boot opens the same one-transfer listening window. ESC cancels it. To restore normal startup, remove the optional startup file or restore the copy you backed up.
+
 ## Run a build
 
-1. On the Plus enter `RUN"UPDATE"` and wait for **Listening**. Each run accepts one transfer. Start within about 30 seconds. ESC cancels.
+1. For manual startup enter `RUN"UPDATE"` on the Plus. With either UPDATE startup file, power on instead. Wait for **Listening**. Each run accepts one transfer. Start within about 30 seconds. ESC cancels.
 2. From PowerShell in the extracted folder, run the command below with your M4 address and CPR path.
 
 ~~~powershell
 .\Test-M4.ps1 Deploy 192.168.1.50 ".\My Game.cpr" -Replace
 ~~~
 
-The Python equivalent works without PowerShell.
+For DEPLOY mode omit `-Replace` in PowerShell or `--replace` in Python. The Python equivalent for UPDATE is below.
 
 ~~~console
 python m4deploy.py --connect 192.168.1.50 --deploy --replace "My Game.cpr"

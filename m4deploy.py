@@ -1,4 +1,4 @@
-"""M4 Deploy v1.0.0 for receiver 2.5. Use --deploy to launch a CPR or --stage to upload only. Default is a RAM echo test."""
+"""M4 Deploy v1.0.1 for receiver 2.5. Use --deploy to launch a CPR or --stage to upload only. Default is a RAM echo test."""
 import argparse
 import hashlib
 import os
