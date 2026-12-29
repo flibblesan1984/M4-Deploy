@@ -1,0 +1,8 @@
+__pycache__/
+results/
+crc.bin
+probe.bin
+*.ROM
+*.cpr
+*.sav
+*.zip

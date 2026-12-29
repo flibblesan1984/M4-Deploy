@@ -1,0 +1,13 @@
+10 MEMORY &3FFF:LOAD"M4TEST.BIN",&4000
+20 POKE &4003,1
+30 PRINT "Press ENTER for localhost or type the PC"
+40 PRINT "IP with dots, e.g. 192.168.1.10"
+50 LINE INPUT "PC IP ";a$:IF a$="" THEN 100
+60 a$=a$+".":i=7
+65 j=INSTR(a$,"."):IF j<2 THEN 50
+70 v=VAL(LEFT$(a$,j-1)):IF v<0 OR v>255 THEN 50
+80 POKE &4000+i,v:a$=MID$(a$,j+1):i=i-1:IF i>=4 THEN 65
+90 IF a$<>"" THEN 50
+95 GOTO 110
+100 POKE &4007,127:POKE &4006,0:POKE &4005,0:POKE &4004,1
+110 CALL &4000
