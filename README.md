@@ -37,6 +37,9 @@ Each boot opens the same one-transfer listening window. ESC cancels it. To resto
 
 ## Run a build
 
+> [!WARNING]
+> **Keep the M4 web UI closed during transfers.** On real hardware, using the web UI during a transfer has interrupted the connection. Close any M4 browser tabs before sending. Leave them closed through upload, verification, retries and file replacement. For STAGE, wait for the sender to report success. For DEPLOY or UPDATE, also wait for M4RUN to finish launching the cartridge.
+
 1. For manual startup enter `RUN"UPDATE"` on the Plus. With either UPDATE startup file, power on instead. Wait for **Listening**. Each run accepts one transfer. Start within about 30 seconds. ESC cancels.
 2. From PowerShell in the extracted folder, run the command below with your M4 address and CPR path.
 
@@ -75,6 +78,8 @@ if ($LASTEXITCODE) { throw 'M4 deployment failed.' }
 ~~~
 
 ## Troubleshooting
+
+- **Web UI opened during transfer** ? Close the tab and let the sender finish any reconnect attempts. If the transfer fails, wait for the receiver to stop and follow the [recovery instructions](PROTOCOL.md#recovery) before retrying.
 
 - **Connection refused or timeout** — Check the IP and Wi-Fi, then restart the matching loader. TCP port 49407 starts a transfer. Keep both programs running during reconnects on ports 49408 through 49415.
 - **Existing file** — Use UPDATE only if you intend to replace that CPR. Inspect any leftover TMP or BAK files using the [recovery instructions](PROTOCOL.md#recovery) before retrying.
